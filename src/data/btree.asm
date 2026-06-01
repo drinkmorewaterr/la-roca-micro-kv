@@ -231,6 +231,7 @@ btree_insert:
     ; B+ TREE 2-LEVEL SPLIT (Mega-Page Mode)
     ; -------------------------------------------------------------
     ; Allocate Sibling
+    mov rdi, r13
     mov rcx, PAGE_SIZE
     call _bump_alloc
     mov r10, rax
@@ -255,6 +256,7 @@ btree_insert:
     mov [r8 + NODE_OFFSET_NEXT], r10
 
     ; Create Directory Root
+    mov rdi, r13
     mov rcx, PAGE_SIZE
     call _bump_alloc
     mov r9, rax
