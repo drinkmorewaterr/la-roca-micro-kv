@@ -4,7 +4,7 @@
 ; Responsibility: B+ Tree with Mega-Pages (256KB) and 2-Level Split Logic.
 ; -----------------------------------------------------------------------------
 
-%define PAGE_SIZE 262144    ; 🛡️ 256KB HugePage for extreme cache locality
+%define PAGE_SIZE 4096
 %define PTR_SIZE 8
 %define MAX_KEY_SIZE 32
 
@@ -15,7 +15,7 @@
 %define NODE_OFFSET_NEXT     11
 %define HEADER_SIZE          19
 
-%define NODE_MAX_KEYS        6553   ; (262144 - 19) / 40
+%define NODE_MAX_KEYS        10
 %define ENTRY_SIZE           40
 
 %include "config.inc"
@@ -239,13 +239,13 @@ btree_insert:
     mov byte [r11 + NODE_OFFSET_TYPE], 1
     mov qword [r11 + NODE_OFFSET_PARENT], 0
 
-    ; Split keys (6553 keys total -> 3277 Old, 3276 New)
-    mov word [r8 + NODE_OFFSET_KEYS], 3277
-    mov word [r11 + NODE_OFFSET_KEYS], 3276
+    ; Split keys (NODE_MAX_KEYS, halved between old and new leaf)
+    mov word [r8 + NODE_OFFSET_KEYS], 5
+    mov word [r11 + NODE_OFFSET_KEYS], 5
 
-    lea rsi, [r8 + HEADER_SIZE + 3277 * ENTRY_SIZE]
+    lea rsi, [r8 + HEADER_SIZE + 5 * ENTRY_SIZE]
     lea rdi, [r11 + HEADER_SIZE]
-    mov rcx, 3276 * ENTRY_SIZE
+    mov rcx, 5 * ENTRY_SIZE
     cld
     rep movsb
 
